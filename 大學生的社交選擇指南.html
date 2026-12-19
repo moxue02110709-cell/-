@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="haven">
+  <title>大學生的社交選擇指南</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f5f6f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #e3ebe2;
+      --surface-container-high: #dbe2dd;
+      --on-surface: #23272a;
+      --on-surface-variant: #5c6468;
+      --outline: #c9d0cc;
+      --outline-variant: #dde2df;
+      --primary: #3c5a6e;
+      --on-primary: #ffffff;
+      --primary-container: #e2e9ee;
+      --on-primary-container: #2a4152;
+      --secondary: #4f6b53;
+      --tertiary: #5f7c63;
+      --error: #a63d32;
+      --on-error: #ffffff;
+      --data-1: #3c5a6e;
+      --data-2: #5f7c63;
+      --data-3: #a8694a;
+      --data-4: #8a7a68;
+      --data-context: #c3cac6;
+      --font-headline: 'Noto Sans TC', 'Outfit', sans-serif;
+      --font-body: 'Noto Sans TC', 'Hanken Grotesk', sans-serif;
+      --font-label: 'Noto Sans TC', 'Outfit', sans-serif;
+      --font-numeric: 'Outfit', 'Noto Sans TC', sans-serif;
+      --rounded: 0.375rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-control: 1px solid var(--outline);
+      --elevation: none;
+      --positive: #4f6b53;
+      --warning: #a8694a;
+      --warning-container: #f3eae3;
+      --on-warning-container: #6e422b;
+      --error-container: #f5e6e4;
+      --on-error-container: #7a2921;
+      --focus: #3c5a6e;
+      --display-size: clamp(1.85rem, 1.45rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.3rem, 1.12rem + 0.55vw, 1.625rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-xl) var(--space-lg) var(--space-2xl);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--on-surface-variant);
+      display: inline-block;
+    }
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.22;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .headline strong { font-weight: 600; }
+    .page-title { font-size: var(--display-size); margin-top: var(--space-xs); }
+    .section-title { font-size: var(--headline-size); margin-top: var(--space-xs); }
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .caption-sage {
+      font-family: var(--font-body);
+      font-weight: 500;
+      color: var(--secondary);
+      margin-top: var(--space-sm);
+      max-width: 65ch;
+    }
+    .prose { max-width: 65ch; color: var(--on-surface); margin: 0; }
+    .prose-muted { max-width: 65ch; color: var(--on-surface-variant); margin: 0; }
+    .panel {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--elevation);
+      padding: var(--space-lg);
+    }
+    .panel-sage {
+      background-color: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-slate {
+      background-color: var(--primary-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      color: var(--on-primary-container);
+    }
+    .section + .section {
+      border-top: var(--hairline);
+      padding-top: var(--space-xl);
+      margin-top: var(--space-md);
+    }
+    .hero-header { padding-bottom: var(--space-md); border-bottom: var(--hairline); }
+    .anchor-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+    .anchor-link {
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      padding: var(--space-sm) 0;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      border-bottom: 2px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .anchor-link:hover, .anchor-link.is-active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background-color: var(--surface-container);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      white-space: nowrap;
+    }
+    .tag-slate { background-color: var(--primary-container); color: var(--on-primary-container); }
+    .tag-warn { background-color: var(--warning-container); color: var(--on-warning-container); }
+    .tag-risk { background-color: var(--error-container); color: var(--on-error-container); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: var(--hairline-control);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--elevation);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), outline-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) { background-color: var(--surface-container-high); }
+    .btn:active:not(:disabled) { background-color: var(--outline-variant); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background-color: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+    .btn-primary:hover:not(:disabled) { background-color: var(--on-primary-container); }
+    .btn-sm { min-height: 44px; padding: var(--space-xs) var(--space-md); font-size: 0.85rem; }
+    .btn-preset { background-color: var(--surface-container-low); border: var(--hairline-control); color: var(--on-surface); }
+    .btn-preset.is-selected {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .tool-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .form-stack { display: flex; flex-direction: column; gap: var(--space-lg); }
+    .field-group { display: flex; flex-direction: column; gap: var(--space-sm); }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .field-hint { font-size: 0.84rem; color: var(--on-surface-variant); margin: 0; }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .choice-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .choice-btn:hover { background-color: var(--surface-container-high); }
+    .choice-btn.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .choice-title { font-weight: 600; font-size: 0.9rem; }
+    .choice-desc { font-size: 0.8rem; color: var(--on-surface-variant); line-height: 1.4; }
+    .choice-btn.is-active .choice-desc { color: var(--on-primary-container); }
+    .slider-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 82px;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container-low);
+      border: var(--hairline-control);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), outline-color var(--dur-micro) var(--ease-out);
+    }
+    select { padding-right: var(--space-xl); }
+    input[type="number"] {
+      text-align: center;
+      font-family: var(--font-numeric);
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+    .input-error { font-size: 0.82rem; color: var(--error); min-height: 1.2em; }
+    .verdict-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .verdict-title {
+      font-family: var(--font-headline);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: var(--space-sm) 0 var(--space-xs);
+      line-height: 1.3;
+    }
+    .ratio-bar-wrap { margin-top: var(--space-md); margin-bottom: var(--space-lg); }
+    .ratio-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: var(--space-xs);
+    }
+    .ratio-track {
+      display: flex;
+      height: 14px;
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      background-color: var(--surface-container-high);
+      border: var(--hairline);
+    }
+    .ratio-seg-offline { background-color: var(--data-1); transition: width var(--dur-short) var(--ease-out); }
+    .ratio-seg-online { background-color: var(--data-2); transition: width var(--dur-short) var(--ease-out); }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .metric-tile {
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .metric-val {
+      font-family: var(--font-numeric);
+      font-variant-numeric: tabular-nums;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-top: var(--space-xs);
+      line-height: 1.2;
+    }
+    .metric-val.is-sage { color: var(--secondary); }
+    .metric-val.is-warn { color: var(--warning); }
+    .metric-val.is-risk { color: var(--error); }
+    .metric-cap { font-size: 0.8rem; color: var(--secondary); margin-top: var(--space-xs); line-height: 1.4; }
+    .reasoning-list {
+      margin: var(--space-sm) 0 0;
+      padding-left: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .reasoning-list li { color: var(--on-surface); font-size: 0.94rem; }
+    .tool-footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+    .save-status { font-size: 0.85rem; color: var(--secondary); }
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+    .card-wrapper { container-type: inline-size; }
+    .onion-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: var(--space-lg);
+      align-items: center;
+      margin-top: var(--space-lg);
+    }
+    .onion-svg-wrap { display: flex; justify-content: center; align-items: center; padding: var(--space-sm); }
+    .onion-svg { width: 100%; max-width: 340px; height: auto; display: block; }
+    .onion-ring { cursor: pointer; transition: fill var(--dur-short) var(--ease-out), stroke var(--dur-short) var(--ease-out); }
+    .onion-controls { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md); }
+    .cycle-list {
+      margin: var(--space-md) 0 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .cycle-item {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: start;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .cycle-num { font-family: var(--font-numeric); font-weight: 600; color: var(--primary); font-size: 0.95rem; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+    .chart-box { position: relative; min-height: 300px; height: 320px; width: 100%; margin-top: var(--space-md); }
+    .chart-controls { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-sm); }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md); margin-bottom: var(--space-md); }
+    .table-scroll { overflow-x: auto; }
+    table.haven-table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+    table.haven-table th {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-md);
+      border-bottom: var(--hairline-control);
+    }
+    table.haven-table td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    table.haven-table tbody tr { transition: background-color var(--dur-micro) var(--ease-out); }
+    table.haven-table tbody tr:hover { background-color: var(--surface-container-high); }
+    .ladder-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .ladder-step {
+      text-align: left;
+      min-height: 44px;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-control);
+      background-color: var(--surface-container-low);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .ladder-step:hover { background-color: var(--surface-container-high); }
+    .ladder-step.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .tier-tabs { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md); margin-bottom: var(--space-lg); }
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .task-list { display: flex; flex-direction: column; gap: var(--space-sm); margin-top: var(--space-md); }
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background-color: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .task-item:hover { background-color: var(--surface-container-high); }
+    .task-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .task-item.is-done .task-text { text-decoration: line-through; color: var(--on-surface-variant); }
+    .add-task-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-top: var(--space-md);
+    }
+    .progress-bar-bg {
+      height: 8px;
+      background-color: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      margin-top: var(--space-sm);
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background-color: var(--secondary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .source-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .source-card {
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+    }
+    .source-meta { font-size: 0.82rem; color: var(--secondary); margin-bottom: var(--space-xs); font-weight: 500; }
+    .source-title { font-size: 0.94rem; font-weight: 600; color: var(--on-surface); margin: 0 0 var(--space-xs); }
+    .source-note { font-size: 0.84rem; color: var(--on-surface-variant); margin: 0; }
+    .source-footer { display: flex; justify-content: flex-end; margin-top: auto; padding-top: var(--space-sm); }
+    .source-external {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--primary);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      min-height: 32px;
+    }
+    .source-external:hover { background-color: var(--primary); color: var(--on-primary); }
+    .reveal {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.is-visible { opacity: 1; transform: translateY(0); }
+    @container (max-width: 420px) { .metrics-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) {
+      .tool-layout, .onion-layout, .charts-grid, .checklist-grid { grid-template-columns: 1fr; }
+      .ladder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .page-grid { grid-template-columns: 1fr; padding: var(--space-md) var(--space-sm) var(--space-xl); }
+      .metrics-grid, .ladder-grid { grid-template-columns: 1fr; }
+      .add-task-row { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- 頁首與錨點導覽 -->
+    <header class="hero-header">
+      <span class="label">大學生人際與心理健康決策輔助</span>
+      <h1 class="headline page-title">大學生的<strong>社交選擇指南</strong></h1>
+      <p class="caption-sage">
+        透過線上遊戲交朋友，真的比參加實體活動更能減少孤獨感嗎？在時間與社交能量有限的大學生活裡，輸入你目前的狀態，取得個人化的社交配比與無壓力的第一步。
+      </p>
+      <nav class="anchor-nav" aria-label="頁面區塊導覽">
+        <a class="anchor-link is-active" href="#decision-tool">社交決策工具</a>
+        <a class="anchor-link" href="#problem-definition">問題定義與洋蔥圈</a>
+        <a class="anchor-link" href="#empirical-data">實證研究數據</a>
+        <a class="anchor-link" href="#comparison">網遊與實體比較</a>
+        <a class="anchor-link" href="#action-plan">分級起步建議</a>
+        <a class="anchor-link" href="#sources">參考資源來源</a>
+      </nav>
+    </header>
+
+    <!-- 1. 互動決策評估工具 -->
+    <section id="decision-tool" class="section">
+      <span class="label">互動決策評估</span>
+      <h2 class="headline section-title">投入時間前先評估：<strong>哪一種社交</strong>能真正降低你的孤獨感？</h2>
+      <p class="prose-muted" style="margin-top: var(--space-xs);">
+        先選一個貼近你現況的情境，或直接調整下方五項條件，右側將即時算出建議的「實體與線上社交配比」、友誼建立所需週數，以及需要留意的空虛風險。
+      </p>
+      <div class="preset-row" role="group" aria-label="常見大學生情境範本">
+        <span class="label">常見情境快速帶入：</span>
+        <button type="button" class="btn btn-sm btn-preset" id="preset-high" onclick="applyPreset('high')">高焦慮・宅宿躲避型</button>
+        <button type="button" class="btn btn-sm btn-preset is-selected" id="preset-mid" onclick="applyPreset('mid')">中焦慮・課餘想交友型</button>
+        <button type="button" class="btn btn-sm btn-preset" id="preset-low" onclick="applyPreset('low')">低焦慮・時間有限型</button>
+      </div>
+      <div class="tool-layout">
+        <div class="panel form-stack" aria-label="現況輸入表單">
+          <div class="field-group">
+            <span class="field-label">1. 你目前最常感受到哪一種困擾？</span>
+            <div class="choice-grid" role="radiogroup" aria-label="孤獨類型">
+              <button type="button" class="choice-btn" data-loneliness="social" onclick="setLonelinessType('social')">
+                <span class="choice-title">客觀孤單（社交孤立）</span>
+                <span class="choice-desc">剛換環境或課表錯開，身邊缺乏互動對象</span>
+              </button>
+              <button type="button" class="choice-btn is-active" data-loneliness="emotional" onclick="setLonelinessType('emotional')">
+                <span class="choice-title">心裡空虛（情感孤獨）</span>
+                <span class="choice-desc">有室友或網友，但覺得沒人真的懂自己</span>
+              </button>
+              <button type="button" class="choice-btn" data-loneliness="both" onclick="setLonelinessType('both')">
+                <span class="choice-title">兩者皆有</span>
+                <span class="choice-desc">少與人往來，同時覺得無人能傾訴心事</span>
+              </button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="slider-anxiety">2. 面對實體社交場合的焦慮程度（1 至 10 分）</label>
+            <p class="field-hint" id="anxiety-hint">5 分（中度焦慮）：在聚會或分組時容易緊張，擔心表現不好或冷場，適合結構明確的小團體。</p>
+            <div class="slider-row">
+              <input type="range" id="slider-anxiety" min="1" max="10" step="1" value="5" oninput="syncAnxietyFromSlider(this.value)">
+              <input type="number" id="input-anxiety" min="1" max="10" step="1" value="5" aria-label="焦慮程度數值" oninput="syncAnxietyFromNumber(this.value)">
+            </div>
+            <div class="input-error" id="anxiety-error" role="status"></div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="slider-hours">3. 每週能固定撥出的課餘社交時間（小時）</label>
+            <p class="field-hint">包含社團、聚餐或固定約玩；不包含單純滑社群或自己單排。</p>
+            <div class="slider-row">
+              <input type="range" id="slider-hours" min="1" max="15" step="1" value="5" oninput="syncHoursFromSlider(this.value)">
+              <input type="number" id="input-hours" min="1" max="15" step="1" value="5" aria-label="每週社交小時數" oninput="syncHoursFromNumber(this.value)">
+            </div>
+            <div class="input-error" id="hours-error" role="status"></div>
+          </div>
+          <div class="field-group">
+            <span class="field-label">4. 這學期目前剩餘的心理社交能量</span>
+            <div class="choice-grid" role="radiogroup" aria-label="社交能量">
+              <button type="button" class="choice-btn" data-energy="low" onclick="setEnergy('low')">
+                <span class="choice-title">偏低</span>
+                <span class="choice-desc">課業打工累，需要極低壓的過渡方式</span>
+              </button>
+              <button type="button" class="choice-btn is-active" data-energy="medium" onclick="setEnergy('medium')">
+                <span class="choice-title">中等</span>
+                <span class="choice-desc">一週可負荷 1 至 2 次小規模見面</span>
+              </button>
+              <button type="button" class="choice-btn" data-energy="high" onclick="setEnergy('high')">
+                <span class="choice-title">充足</span>
+                <span class="choice-desc">願意主動揪人、嘗試新社團或活動</span>
+              </button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="select-gaming">5. 你目前玩線上遊戲或網路互動的習慣</label>
+            <select id="select-gaming" onchange="setGamingHabit(this.value)">
+              <option value="none">不常玩網遊／只玩單機休閒</option>
+              <option value="solo">常玩網遊，但多半單人遊玩、迴避語音與公會</option>
+              <option value="squad" selected>有固定小隊開麥合作，偶爾會聊生活近況</option>
+              <option value="bridge">已認識同城或同校網友，正在考慮約實體見面</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel card-wrapper" id="verdict-panel" aria-live="polite">
+          <div class="verdict-header">
+            <span class="label">即時決策建議結果</span>
+            <span class="tag" id="verdict-badge">雙軌平衡・以實體為主</span>
+          </div>
+          <h3 class="verdict-title" id="verdict-headline">實體「固定小團體」占 70%，線上遊戲只用來替關係保溫</h3>
+          <p class="prose-muted" id="verdict-summary"></p>
+          <div class="ratio-bar-wrap">
+            <div class="ratio-labels">
+              <span id="ratio-offline-label">實體微社交：70%</span>
+              <span id="ratio-online-label">線上語音調劑：30%</span>
+            </div>
+            <div class="ratio-track" aria-hidden="true">
+              <div class="ratio-seg-offline" id="ratio-bar-offline" style="width: 70%;"></div>
+              <div class="ratio-seg-online" id="ratio-bar-online" style="width: 30%;"></div>
+            </div>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-tile">
+              <span class="label">累積至普通朋友（50h）</span>
+              <div class="metric-val" id="metric-50h">15 週</div>
+              <div class="metric-cap" id="metric-50h-cap">約一個學期內即可達成</div>
+            </div>
+            <div class="metric-tile">
+              <span class="label">累積至深交好友（200h）</span>
+              <div class="metric-val is-sage" id="metric-200h">58 週</div>
+              <div class="metric-cap" id="metric-200h-cap">需面對面有品質相處</div>
+            </div>
+            <div class="metric-tile">
+              <span class="label">「逃避越玩越空虛」風險</span>
+              <div class="metric-val is-warn" id="metric-risk">中度留意</div>
+              <div class="metric-cap" id="metric-risk-cap">開麥只能補孤單，難替代真實見面</div>
+            </div>
+          </div>
+          <div class="panel-sage" style="padding: var(--space-md);">
+            <span class="label" style="color: var(--secondary); font-weight: 600;">為什麼這是最適合你的答案？（實證推論依據）</span>
+            <ul class="reasoning-list" id="reasoning-list"></ul>
+          </div>
+          <div class="tool-footer-bar">
+            <span class="save-status" id="save-status">設定會自動保存在本機筆記中</span>
+            <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+              <button type="button" class="btn btn-sm" onclick="jumpToActionTier()">查看對應起步清單</button>
+              <button type="button" class="btn btn-sm" id="btn-reset-tool" onclick="resetToolState(this)">重設為預設值</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 問題定義與洋蔥圈 -->
+    <section id="problem-definition" class="section reveal">
+      <span class="label">問題定義與核心概念</span>
+      <h2 class="headline section-title">釐清<strong>「孤單」與「孤獨」</strong>，以及為什麼大腦有 150 人上限</h2>
+      <p class="prose" style="margin-top: var(--space-sm);">
+        許多大學生投入大量時間打遊戲或滑社群，卻依然覺得心裡空空的，關鍵往往在於混淆了「身邊有沒有人」與「有沒有人懂我」，以及忽略了人類大腦處理關係的結構限制。
+      </p>
+      <div class="split-grid">
+        <article class="panel">
+          <span class="tag tag-slate">客觀物理狀態</span>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">社交孤立（孤單 Aloneness）</h3>
+          <p class="prose-muted" style="margin-top: var(--space-sm);">
+            指「身邊客觀上沒有人」或缺乏社交互動機會。例如大一剛搬進宿舍、轉系或跨系選修導致生活圈重組，暫時與人拉開距離。
+          </p>
+          <p class="caption-sage">線上遊戲能快速填補這層「沒人陪」的安靜，讓你在深夜也有隊友聲音陪伴。</p>
+        </article>
+        <article class="panel">
+          <span class="tag">主觀心理感受</span>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">情感孤立（孤獨 Loneliness）</h3>
+          <p class="prose-muted" style="margin-top: var(--space-sm);">
+            美國心理學會（APA）定義為「覺得人際關係沒有達到自己期望」的痛苦失落。即使公會頻道很熱鬧、宿營認識幾十人，仍覺得「沒有人真的懂我」。
+          </p>
+          <p class="caption-sage">若只靠螢幕互動或假性連結，容易因比較與疏離而加深空虛感。</p>
+        </article>
+      </div>
+      <div class="panel" style="margin-top: var(--space-lg);">
+        <span class="label">互動模型：鄧巴的社交洋蔥理論</span>
+        <h3 class="subhead" style="margin-top: var(--space-xs);">點選不同圈層，看你的「朋友」落在哪一層</h3>
+        <div class="onion-layout">
+          <div class="onion-svg-wrap">
+            <svg class="onion-svg" viewBox="0 0 320 320" role="img" aria-label="鄧巴社交圈四層同心圓示意圖">
+              <circle id="ring-150" class="onion-ring" cx="160" cy="160" r="148" fill="var(--background)" stroke="var(--outline)" stroke-width="1.5" onclick="selectOnionLayer(150)"></circle>
+              <circle id="ring-50" class="onion-ring" cx="160" cy="160" r="110" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5" onclick="selectOnionLayer(50)"></circle>
+              <circle id="ring-15" class="onion-ring" cx="160" cy="160" r="74" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5" onclick="selectOnionLayer(15)"></circle>
+              <circle id="ring-5" class="onion-ring" cx="160" cy="160" r="38" fill="var(--primary)" stroke="var(--on-primary-container)" stroke-width="1.5" onclick="selectOnionLayer(5)"></circle>
+              <text x="160" y="164" text-anchor="middle" fill="var(--on-primary)" font-size="13" font-weight="600" style="pointer-events:none;">核心 5 人</text>
+              <text x="160" y="108" text-anchor="middle" fill="var(--on-primary-container)" font-size="12" font-weight="600" style="pointer-events:none;">摯友 15 人</text>
+              <text x="160" y="70" text-anchor="middle" fill="var(--secondary)" font-size="12" font-weight="600" style="pointer-events:none;">常聚 50 人</text>
+              <text x="160" y="34" text-anchor="middle" fill="var(--on-surface-variant)" font-size="12" font-weight="500" style="pointer-events:none;">上限 150 人</text>
+            </svg>
+          </div>
+          <div>
+            <div class="onion-controls">
+              <button type="button" class="btn btn-sm btn-preset is-selected" data-onion="5" onclick="selectOnionLayer(5)">核心 5 人</button>
+              <button type="button" class="btn btn-sm btn-preset" data-onion="15" onclick="selectOnionLayer(15)">摯友 15 人</button>
+              <button type="button" class="btn btn-sm btn-preset" data-onion="50" onclick="selectOnionLayer(50)">常聚 50 人</button>
+              <button type="button" class="btn btn-sm btn-preset" data-onion="150" onclick="selectOnionLayer(150)">外圍 150 人</button>
+            </div>
+            <div class="panel-sage" id="onion-detail" style="padding: var(--space-md);">
+              <span class="tag tag-slate" id="onion-tag">最內層・情感支持核心</span>
+              <h4 class="subhead" id="onion-title" style="margin-top: var(--space-sm);">核心 5 人：凌晨三點出事會打電話的對象</h4>
+              <p class="prose-muted" id="onion-desc" style="margin-top: var(--space-xs);">
+                這層關係決定你會不會覺得孤獨。即使是內向者，大腦也一樣需要約 2 至 5 位能真正支撐你、不帶角色義務的深交朋友。要進入這一層，通常需要累計超過 200 小時面對面且愉快的相處。
+              </p>
+              <p class="caption-sage" id="onion-game-note">
+                線上遊戲角色：極少數網友能直接進入此層，除非進一步線下見面並共同經歷生活事件。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top: var(--space-lg);">
+        <span class="label">社交焦慮與逃避的關聯</span>
+        <h3 class="subhead" style="margin-top: var(--space-xs);">「社恐」氣質不等於疾病，但負面自動化思考會把人推向孤立</h3>
+        <p class="prose-muted" style="margin-top: var(--space-xs);">
+          台大醫院精神醫學部衛教指出，大眾常說的「社恐」多半只是需要個人空間的內向氣質；但若對被評價極度恐懼、持續 6 個月以上影響人際與學業，則可能屬於社交焦慮症，常伴隨心跳加速、冒汗與以下循環：
+        </p>
+        <ul class="cycle-list">
+          <li class="cycle-item">
+            <span class="cycle-num">01</span>
+            <span><strong>負面預設念頭：</strong>還沒開口就想著「別人一定覺得我很奇怪」、「我會把場面搞砸」。</span>
+          </li>
+          <li class="cycle-item">
+            <span class="cycle-num">02</span>
+            <span><strong>過度自我審視與身體緊繃：</strong>在實體聚會只盯著自己的表現，事後不斷反覆檢視剛剛哪句話講錯。</span>
+          </li>
+          <li class="cycle-item">
+            <span class="cycle-num">03</span>
+            <span><strong>退縮至單人虛擬避難所：</strong>因害怕受傷而乾脆躲回遊戲單排或關掉麥克風，短期鬆口氣，長期卻陷入「越孤單越退縮」的循環。</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3. 實證研究數據 -->
+    <section id="empirical-data" class="section reveal">
+      <span class="label">實證研究與調查數據</span>
+      <h2 class="headline section-title">大腦與流行病學證據：<strong>見面互動</strong>為何難以被文字與螢幕取代？</h2>
+      <p class="prose-muted" style="margin-top: var(--space-xs);">
+        結合傳播學友誼時數研究、大型統合分析與日本重度玩家追蹤研究，下面兩張圖表呈現友誼累積的時間成本，以及長期孤獨對身心的實際影響幅度。
+      </p>
+      <div class="charts-grid">
+        <div class="panel">
+          <span class="label">圖表一・Hall (2019) 友誼時數模型</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">要花幾週才能跨過「好朋友 200 小時」門檻？</h3>
+          <p class="field-hint" style="margin-top: var(--space-xs);">
+            依據每週實際「面對面且一起做開心事」的時數試算。純文字聊天或一起趕報告不計入有效深度時數。
+          </p>
+          <div class="chart-controls">
+            <button type="button" class="btn btn-sm btn-preset is-selected" id="chart-mode-weeks" onclick="setHoursChartMode('weeks')">依每週投入換算所需週數</button>
+            <button type="button" class="btn btn-sm btn-preset" id="chart-mode-hours" onclick="setHoursChartMode('hours')">各階段所需累積小時數</button>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-friendship-hours" aria-label="友誼建立所需時數與週數圖表"></canvas>
+          </div>
+          <p class="caption-sage" id="chart-hours-caption">
+            目前依你在決策工具設定的每週 5 小時計算：建立普通朋友需 10 週，深交好友需 40 週（接近兩個學期）。
+          </p>
+        </div>
+        <div class="panel">
+          <span class="label">圖表二・健康與心理風險統合研究</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">孤獨感與社交連結對身心健康的實證幅度</h3>
+          <p class="field-hint" style="margin-top: var(--space-xs);">
+            長期缺乏真實連結會使皮質醇升高與慢性發炎；相反地，良好社交關係是顯著的保護因子。
+          </p>
+          <div class="chart-box">
+            <canvas id="chart-health-impact" aria-label="孤獨感與社交連結對健康影響數據圖表"></canvas>
+          </div>
+          <p class="caption-sage">
+            良好社交關係可提升 50% 存活率；極端孤立與任何原因死亡風險增加 32% 相關；長期孤獨者罹患憂鬱症風險達不常孤獨者的 2 倍以上（+100% 以上增幅）。
+          </p>
+        </div>
+      </div>
+      <div class="split-grid" style="margin-top: var(--space-lg);">
+        <div class="panel-sage">
+          <span class="label" style="color: var(--secondary); font-weight: 600;">神經科學發現（Ben Rein, 2026）</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">線上溝通是「社交大腦的垃圾食物」</h3>
+          <p class="prose" style="margin-top: var(--space-xs); font-size: 0.94rem;">
+            面對面互動會促使大腦分泌催產素、多巴胺與血清素，進而減少發炎並降低社交壓力。純線上文字或社群按讚雖然方便，卻無法帶來同等的生物滿足感，憂鬱與焦慮風險仍與孤立一樣高。
+          </p>
+        </div>
+        <div class="panel">
+          <span class="label">日本奈良先端大學重度玩家追蹤（2026）</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">網遊不是避風港，而是現實人際的「放大鏡」</h3>
+          <p class="prose-muted" style="margin-top: var(--space-xs); font-size: 0.94rem;">
+            針對數千名日本玩家的研究發現，現實中社會邊緣化風險較高的人，進入強調團隊的 MMORPG 後，依然本能選擇單人遊玩、迴避語音與公會決策。網遊高度目的導向的戰術摩擦，反而可能讓不擅社交者承受雙重挫折。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 網遊與實體比較 -->
+    <section id="comparison" class="section reveal">
+      <span class="label">比較分析</span>
+      <h2 class="headline section-title">線上遊戲交友 vs. 實體社交活動：<strong>六大面向</strong>完整對比</h2>
+      <p class="prose-muted" style="margin-top: var(--space-xs);">
+        兩者並非零和對立，而是扮演不同功能。點選篩選標籤，檢視你最在意的比較面向。
+      </p>
+      <div class="filter-bar" role="group" aria-label="篩選比較表面向">
+        <button type="button" class="btn btn-sm btn-preset is-selected" data-comp-filter="all" onclick="filterComparison('all')">顯示全部 6 項</button>
+        <button type="button" class="btn btn-sm btn-preset" data-comp-filter="entry" onclick="filterComparison('entry')">門檻與互動深度</button>
+        <button type="button" class="btn btn-sm btn-preset" data-comp-filter="sustain" onclick="filterComparison('sustain')">持續性與時間效率</button>
+        <button type="button" class="btn btn-sm btn-preset" data-comp-filter="risk" onclick="filterComparison('risk')">孤獨改善力與風險</button>
+      </div>
+      <div class="panel table-scroll">
+        <table class="haven-table">
+          <thead>
+            <tr>
+              <th style="width: 18%;">比較面向</th>
+              <th style="width: 41%;">線上遊戲交友（公會／語音組隊）</th>
+              <th style="width: 41%;">實體社交活動（社團／讀書會／運動／吃飯）</th>
+            </tr>
+          </thead>
+          <tbody id="comparison-tbody">
+            <tr data-cat="entry">
+              <td><strong>社交門檻與心理安全感</strong></td>
+              <td><strong>極低。</strong>具匿名與物理距離保護，不用擔心眼神接觸或立即冷場，可快速呼朋引伴滿足隸屬感。</td>
+              <td><strong>中高。</strong>需要實際出門、面對不可預期的表情與評價，對高焦慮大學生初期容易產生疲勞感。</td>
+            </tr>
+            <tr data-cat="entry">
+              <td><strong>互動深度與神經回饋</strong></td>
+              <td><strong>偏淺至中等。</strong>語音協作多圍繞戰術與任務（工具性互動），缺乏眼神與非語言線索，催產素觸發有限。</td>
+              <td><strong>高。</strong>面對面共處最能激活大腦社交獎賞系統（催產素、血清素），有效緩解慢性壓力反應。</td>
+            </tr>
+            <tr data-cat="sustain">
+              <td><strong>關係持續性</strong></td>
+              <td><strong>依附於特定遊戲生命週期。</strong>一旦其中一方退坑、換季或期末停玩，關係常迅速淡出。</td>
+              <td><strong>較具韌性。</strong>雖然大學畢業後生活圈會變動，但透過共同生活記憶建立的信任較易延續。</td>
+            </tr>
+            <tr data-cat="sustain">
+              <td><strong>時間效率（200 小時門檻）</strong></td>
+              <td>容易累積總時數，但多屬「共同任務型」而非真正的生活交心，對轉化為核心 5 人的效率有限。</td>
+              <td>每一次一小時的吃飯、散步或社團練習，都能直接計入高質量的面對面友誼存款。</td>
+            </tr>
+            <tr data-cat="risk">
+              <td><strong>對「情感孤獨」的改善力</strong></td>
+              <td>能快速緩解「客觀沒人陪的孤單」，但對深層「沒人懂我」的情感孤獨效果有限，易停留在外圍圈層。</td>
+              <td><strong>改善力最強。</strong>較容易發展出不帶輸贏壓力、能聊心事的「核心 5 人」真實支持網絡。</td>
+            </tr>
+            <tr data-cat="risk">
+              <td><strong>主要潛在風險</strong></td>
+              <td><strong>放大鏡與逃避循環：</strong>高焦慮者易退回單排；用遊戲逃避期中末與人際壓力，反而帶來罪惡感與成癮風險。</td>
+              <td>若一開始強迫自己參加過於嘈雜的大型聯誼，容易因過度自我批評而受挫退縮。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel" style="margin-top: var(--space-lg);">
+        <span class="label">互動微調法・Ben Rein 互動升級階梯</span>
+        <h3 class="subhead" style="margin-top: var(--space-xs);">不用一步跳進深水區：點選你現在最自在的階梯，看如何無痛往上一格</h3>
+        <div class="ladder-grid" role="group" aria-label="社交互動升級階梯">
+          <button type="button" class="ladder-step is-active" data-step="1" onclick="selectLadderStep(1)">
+            <span class="label">階梯 01・最安全</span>
+            <strong>純文字／遊戲組隊</strong>
+          </button>
+          <button type="button" class="ladder-step" data-step="2" onclick="selectLadderStep(2)">
+            <span class="label">階梯 02・聽見聲音</span>
+            <strong>固定小隊開麥語音</strong>
+          </button>
+          <button type="button" class="ladder-step" data-step="3" onclick="selectLadderStep(3)">
+            <span class="label">階梯 03・實體淺水區</span>
+            <strong>低壓實體微互動</strong>
+          </button>
+          <button type="button" class="ladder-step" data-step="4" onclick="selectLadderStep(4)">
+            <span class="label">階梯 04・深水區</span>
+            <strong>一對一或固定小聚</strong>
+          </button>
+        </div>
+        <div class="panel-slate" id="ladder-detail" style="margin-top: var(--space-md); padding: var(--space-md);">
+          <strong id="ladder-title">從「純文字打字」升級為「固定 2–3 人語音或簡單報位」</strong>
+          <p id="ladder-desc" style="margin: var(--space-xs) 0 0; font-size: 0.94rem;">
+            只打字傳訊息容易停留在冷冰冰的「社交垃圾食物」。試著在熟悉的雙排或三人小隊中開麥報位，每場只要講 3 句非戰術的閒聊（例如「你今天早八嗎？」），替關係加上聲音的溫度。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 分級起步建議與行動清單 -->
+    <section id="action-plan" class="section reveal">
+      <span class="label">分級起步建議與行動清單</span>
+      <h2 class="headline section-title">依據你的焦慮程度，選擇不勉強自己的<strong>第一步</strong></h2>
+      <p class="prose-muted" style="margin-top: var(--space-xs);">
+        你不需要變成社交達人，也不用逼自己每天跑趴。切換不同焦慮分級查看具體起步策略，並在右側勾選本週願意嘗試的一件小事。
+      </p>
+      <div class="tier-tabs" role="tablist" aria-label="社交焦慮分級建議">
+        <button type="button" class="btn btn-sm btn-preset" id="tier-tab-high" role="tab" aria-selected="false" onclick="selectActionTier('high')">高焦慮（7–10 分）起步策略</button>
+        <button type="button" class="btn btn-sm btn-preset is-selected" id="tier-tab-mid" role="tab" aria-selected="true" onclick="selectActionTier('mid')">中焦慮（4–6 分）起步策略</button>
+        <button type="button" class="btn btn-sm btn-preset" id="tier-tab-low" role="tab" aria-selected="false" onclick="selectActionTier('low')">低焦慮（1–3 分）時間優化策略</button>
+      </div>
+      <div class="checklist-grid">
+        <div class="panel" id="tier-strategy-card">
+          <span class="tag tag-slate" id="tier-badge">中度社交焦慮・雙軌平衡</span>
+          <h3 class="subhead" id="tier-title" style="margin-top: var(--space-sm);">遊戲用來維持溫熱，但每週留 2 小時給「反覆見面」的實體場域</h3>
+          <ul class="reasoning-list" id="tier-bullets" style="margin-top: var(--space-md);"></ul>
+          <div class="panel-sage" style="margin-top: var(--space-lg); padding: var(--space-md);">
+            <span class="label" style="color: var(--secondary); font-weight: 600;">心理師與醫師的注意力調整提醒</span>
+            <p id="tier-mindset" style="margin: var(--space-xs) 0 0; font-size: 0.92rem; color: var(--on-surface);"></p>
+          </div>
+        </div>
+        <div class="panel">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+            <span class="label">我的本週微小行動清單</span>
+            <span class="label" id="checklist-progress-text" style="color: var(--secondary); font-weight: 600;">已完成 0 / 4 項</span>
+          </div>
+          <div class="progress-bar-bg" aria-hidden="true">
+            <div class="progress-bar-fill" id="checklist-progress-bar" style="width: 0%;"></div>
+          </div>
+          <div class="task-list" id="task-list"></div>
+          <div class="add-task-row">
+            <div class="field-group" style="gap: var(--space-xs);">
+              <label class="field-label" for="custom-task-input" style="font-size: 0.85rem;">新增一件給自己的小步驟</label>
+              <input type="text" id="custom-task-input" maxlength="60" placeholder="例如：明天跟同組同學說一起去買午餐" onkeydown="if(event.key==='Enter'){addCustomTask();}">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="addCustomTask()">加入清單</button>
+          </div>
+          <div class="input-error" id="task-error" role="status"></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top: var(--space-lg); border-left: 3px solid var(--primary);">
+        <span class="label">自我照顧界線</span>
+        <h3 class="subhead" style="margin-top: var(--space-xs);">什麼時候建議找學校諮商中心或身心科聊聊？</h3>
+        <p class="prose-muted" style="margin-top: var(--space-xs);">
+          如果以下狀況持續影響你，請別靠意志力硬撐——尋求支持是照顧大腦健康的正常做法：
+          (1) 心情低落、空虛或睡眠明顯變差持續超過兩週；
+          (2) 對社交場合極度恐懼、伴隨顫抖冒汗並持續逃避達 6 個月以上；
+          (3) 明顯對遊戲時間失去控制、忽略日常課業卻停不下來。各大學的學生輔導／諮商中心與身心科門診皆可提供保密且專業的協助。
+        </p>
+      </div>
+    </section>
+
+    <!-- 6. 參考資源來源 -->
+    <footer id="sources" class="section reveal">
+      <span class="label">參考資源與研究出處</span>
+      <h2 class="headline section-title">本指南引用的<strong>學術研究與衛教資料</strong>來源</h2>
+      <p class="prose-muted" style="margin-top: var(--space-xs);">
+        本工具之評估邏輯、數據門檻與心理健康建議均整理自以下公開醫療衛教與大學輔導專業資源。點擊卡片右下角「原文連結」即可查看原始出處。
+      </p>
+      <div class="source-list">
+        <article class="source-card">
+          <div class="source-meta">醫療專欄・2026-03-23</div>
+          <h3 class="source-title">好晴天身心診所｜友誼與心理健康：朋友變少的 3 個真相</h3>
+          <p class="source-note">藍祚鴻院長撰文、鄭晴醫師審閱。引用 Dunbar (1998, 2018) 社交洋蔥與 150 人上限、Hall (2019) 50/90/200 小時友誼門檻、Loades et al. (2022) 孤獨與憂鬱風險，以及 Holt-Lunstad et al. (2010, 2024) 存活率統合分析。</p>
+          <div class="source-footer">
+            <a class="source-external" href="https://sogoodday.com.tw/medical/friendship-mental-health/" target="_blank" rel="noopener">原文連結 ↗</a>
+          </div>
+        </article>
+        <article class="source-card">
+          <div class="source-meta">醫療衛教・2025-01-13</div>
+          <h3 class="source-title">臺大醫院健康教育中心知識庫｜如何面對社交恐懼症</h3>
+          <p class="source-note">臺大醫院精神醫學部主治醫師顏薇軒。說明內向氣質與 DSM-5 社交焦慮症的區別、負面自動化思考循環、放鬆練習與認知行為治療。</p>
+          <div class="source-footer">
+            <a class="source-external" href="https://health.ntuh.gov.tw/News_PDF_Content/136/1756" target="_blank" rel="noopener">原文連結 ↗</a>
+          </div>
+        </article>
+        <article class="source-card">
+          <div class="source-meta">大學輔導專文・心理衛生推廣</div>
+          <h3 class="source-title">國立清華大學學務處諮商中心｜孤獨不等於孤單：一個人，也能慢慢學會和自己在一起</h3>
+          <p class="source-note">黃庭萱實習諮商心理師。引用 APA (2023) 孤獨定義，釐清客觀孤單（社交孤立）與主觀孤獨（情感孤立）、假性連結與健康獨處練習。</p>
+          <div class="source-footer">
+            <a class="source-external" href="https://counsel.site.nthu.edu.tw/p/406-1250-299059,r9374.php" target="_blank" rel="noopener">原文連結 ↗</a>
+          </div>
+        </article>
+        <article class="source-card">
+          <div class="source-meta">大學輔導專文・2023-03-23</div>
+          <h3 class="source-title">國立臺灣師範大學學生輔導中心｜看懂虛擬世界中的網路遊戲魅力</h3>
+          <p class="source-note">郭貞宜撰文。解析網路遊戲滿足的五大心理需求、背後的壓力與人際困擾、過度使用檢測（Lin et al., 2016）與現實平衡策略。</p>
+          <div class="source-footer">
+            <a class="source-external" href="https://counseling.sa.ntnu.edu.tw/%E7%9C%8B%E6%87%82%E8%99%9B%E6%93%AC%E4%B8%96%E7%95%8C%E4%B8%AD%E7%9A%84%E7%B6%B2%E8%B7%AF%E9%81%8A%E6%88%B2%E9%AD%85%E5%8A%9B/" target="_blank" rel="noopener">原文連結 ↗</a>
+          </div>
+        </article>
+        <article class="source-card">
+          <div class="source-meta">科普醫療報導・2026-06-02</div>
+          <h3 class="source-title">康健雜誌（轉載 BBC News 中文）｜線上聊天不算社交？跟朋友見面才能提升健康？</h3>
+          <p class="source-note">引述美國神經科學家 Ben Rein 著作《Why Brains Need Friends》，說明催產素機制、極端孤立與 32% 死亡風險增幅、社交垃圾食物與互動升級階梯。</p>
+          <div class="source-footer">
+            <a class="source-external" href="https://www.commonhealth.com.tw/article/94123" target="_blank" rel="noopener">原文連結 ↗</a>
+          </div>
+        </article>
+        <article class="source-card">
+          <div class="source-meta">研究編譯報導・2026-08-22</div>
+          <h3 class="source-title">T客邦｜虛擬世界並非社交避風港！日本研究揭露真相：網遊只是現實人際關係的「放大鏡」</h3>
+          <p class="source-note">引述日本奈良先端科學技術大學院大學研究《Social marginalization risk and its negative association with socialising preferences in Japanese gamers》，指出高孤立風險者在網遊中仍傾向單人遊玩。</p>
+          <div class="source-footer">
+            <a class="source-external" href="https://www.techbang.com/posts/131413-japan-study-gaming-social-isolation-hikikomori" target="_blank" rel="noopener">原文連結 ↗</a>
+          </div>
+        </article>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'haven_social_choice_guide_state_v1';
+    const DEFAULT_STATE = {
+      preset: 'mid',
+      lonelinessType: 'emotional',
+      anxiety: 5,
+      hours: 5,
+      energy: 'medium',
+      gamingHabit: 'squad',
+      onionLayer: 5,
+      hoursChartMode: 'weeks',
+      compFilter: 'all',
+      ladderStep: 1,
+      actionTier: 'mid',
+      checkedTasks: {},
+      customTasks: []
+    };
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let hoursChartInstance = null;
+    let impactChartInstance = null;
+
+    const PRESETS = {
+      high: { lonelinessType: 'both', anxiety: 8, hours: 4, energy: 'low', gamingHabit: 'solo', actionTier: 'high' },
+      mid: { lonelinessType: 'emotional', anxiety: 5, hours: 5, energy: 'medium', gamingHabit: 'squad', actionTier: 'mid' },
+      low: { lonelinessType: 'emotional', anxiety: 2, hours: 3, energy: 'high', gamingHabit: 'none', actionTier: 'low' }
+    };
+
+    const ONION_DATA = {
+      5: {
+        tag: '最內層・情感支持核心',
+        title: '核心 5 人：凌晨三點出事會打電話的對象',
+        desc: '這層關係決定你會不會覺得孤獨。即使是內向者，大腦也一樣需要約 2 至 5 位能真正支撐你、不帶角色義務的深交朋友。要進入這一層，通常需要累計超過 200 小時面對面且愉快的相處。',
+        gameNote: '線上遊戲角色：極少數網友能直接進入此層，除非進一步線下見面並共同經歷生活事件。'
+      },
+      15: {
+        tag: '第二層・密切交心圈',
+        title: '摯友 15 人：會分享重要心事與低潮的朋友',
+        desc: '包含平常走得近的室友、系上好友或長期社團夥伴（通常需要約 90 小時以上的相處積累）。當這層人太少時，人會特別容易在週末感到空虛。',
+        gameNote: '線上遊戲角色：固定開麥、且遊戲以外也會聊生活煩惱的戰友，有機會停留在這一層。'
+      },
+      50: {
+        tag: '第三層・日常陪伴圈',
+        title: '常聚 50 人：偶爾一起吃飯、分組或組隊的人',
+        desc: '大約需要 50 小時的愉快接觸就能建立。在大學裡，這層人能幫你消除「客觀沒人陪的孤單」，但若話題只停留在功課或戰績，仍不足以消除深層的情感孤獨。',
+        gameNote: '線上遊戲角色：多數活躍公會群組或遊戲好友名單主要集中於此層，一旦退坑關係就容易中斷。'
+      },
+      150: {
+        tag: '最外層・大腦新皮質上限',
+        title: '外圍 150 人：叫得出名字、知道近況的點頭之交',
+        desc: '這是人類大腦一次能追蹤的極限。研究顯示，就算社群平台或遊戲好友加了上千人，真正活躍有意義的連結仍然落在 150 人左右；把精力分散在這裡，無法改善內心的孤獨感。',
+        gameNote: '線上遊戲角色：路人隊友、點讚按表情符號的網友。屬於「社交大腦的垃圾食物」，無法提供情緒支撐。'
+      }
+    };
+
+    const LADDER_DATA = {
+      1: {
+        title: '從「純文字打字」升級為「固定 2–3 人語音或簡單報位」',
+        desc: '只打字傳訊息容易停留在冷冰冰的「社交垃圾食物」。試著在熟悉的雙排或三人小隊中開麥報位，每場只要講 3 句非戰術的閒聊（例如「你今天早八嗎？」），替關係加上聲音的溫度。'
+      },
+      2: {
+        title: '從「只在遊戲內語音」升級為「跨出遊戲的即時分享」',
+        desc: '不要只聊裝備與排位。試著跟固定隊友分享現實生活中的一件小事，或改用視訊／語音聊 15 分鐘近況；若剛好在同縣市或同校，這就是準備跨入線下的好信號。'
+      },
+      3: {
+        title: '踏入實體「淺水區」：每天 1 次零壓力的微笑或簡短對話',
+        desc: '就像走進游泳池先在淺水區泡腳，不一定要馬上進深水區開派對。向超商店員道謝、對鄰座同學點頭問作業進度，這些微小互動就能慢慢喚醒現實人際的信任感。'
+      },
+      4: {
+        title: '進入「深水區」：每週 1 次有品質的面對面相處',
+        desc: '把 1 小時面對面的散步、吃飯或運動排進行事曆，就像排運動一樣重要。不滑手機、專注傾聽彼此，直接累積建立「核心 5 人」所需的 200 小時真實存款。'
+      }
+    };
+
+    const ACTION_TIERS = {
+      high: {
+        badge: '高社交焦慮（7–10 分）・低壓起步與逃避警訊',
+        title: '先停止單人逃避循環，用「低壓語音＋實體淺水區」重建安全感',
+        bullets: [
+          '警惕「網遊放大鏡」效應：研究證實高邊緣化風險者在遊戲裡仍傾向單排避開語音。如果打遊戲是為了躲避現實焦慮，它只會加重空虛。',
+          '線上先練小步發聲：不進百人吵雜公會，找 1 至 2 位友善隊友開麥合作，練習不完美也能對話。',
+          '實體只做「淺水區」互動：不需要參加大型宿營或夜衝，每天對店員說聲謝謝、或每週跟一位認識的人吃一頓 30 分鐘安靜的午餐即可。',
+          '身體降溫技巧：出門前或說話前先做 3 分鐘腹式呼吸，減緩心跳加速與肌肉緊繃。'
+        ],
+        mindset: '試著把注意力從「我剛剛是不是很奇怪？」移到「對方正在說什麼、環境有什麼有趣的事」，減少對自己的過度審視，並接受人際互動本來就有不確定性。',
+        tasks: [
+          { id: 'h1', text: '做一次 3 分鐘腹式呼吸或伸展，再決定今晚要不要上線' },
+          { id: 'h2', text: '在遊戲中避免單排逃避，嘗試跟固定 1 位友善隊友開麥說兩句話' },
+          { id: 'h3', text: '完成一次實體「淺水區」互動（向店員微笑道謝、或問同學一句作業進度）' },
+          { id: 'h4', text: '睡前寫下一件今天「雖然緊張但有做到」的小事肯定自己' }
+        ]
+      },
+      mid: {
+        badge: '中社交焦慮（4–6 分）・雙軌平衡期',
+        title: '遊戲作為關係保溫，但把主要時間投資在「可反覆見面」的小團體',
+        bullets: [
+          '設立「現實優先」界線：檢視自己是否因為課業或人際挫折才過度投入遊戲（Lin et al., 2016 警訊），別讓虛擬成就感取代現實目標。',
+          '主動製造 200 小時的場域：大學不像高中天天同班，建議選一個每週固定見面的小社團、運動群或讀書會，讓自己自然反覆見到同一群人。',
+          '嘗試「線上線下化」：如果遊戲隊友恰巧同校或同城，試著在互動一陣子後邀約「這週中午一起吃個飯？」',
+          '用「週六下午走走嗎」取代等待：大多數大學生都在怕被拒絕而等別人開口，由你先發出低門檻邀請最容易成功。'
+        ],
+        mindset: '焦慮感提醒你在乎連結，並不代表你社交失敗。一次聚會就算沒有聊得很熱絡，也只是風格不同，不必事後反覆責怪自己。',
+        tasks: [
+          { id: 'm1', text: '用紙筆或清單盤點自己「洋蔥核心圈」的 2–5 個名字' },
+          { id: 'm2', text: '主動傳訊息給一位久未聯絡或剛認識的同學：「最近好嗎？這週要不要一起吃飯？」' },
+          { id: 'm3', text: '尋找一個每週固定見面的校內小社團、系隊或讀書會並實際去一次' },
+          { id: 'm4', text: '為本週遊戲時間設定明確停損點，避免因熬夜打遊戲壓縮白天精力' }
+        ]
+      },
+      low: {
+        badge: '低社交焦慮（1–3 分）・品質與時間優化',
+        title: '你是「偶爾澆水就夠」的節省型，把有限時間全集中給核心 5 人',
+        bullets: [
+          '重質不重量：內向或不熱衷社交完全沒問題，大腦並不需要 150 個熱鬧朋友，只要有 2 到 5 位在你低潮時願意接電話的人就足夠了。',
+          '戒掉無效的社群滑動：睡前滑半小時限時動態只會製造比較與假性連結，不如把那半小時換成一通語音電話或隔天 30 分鐘的散步。',
+          '幫既有的老朋友「存續期」：你與高中／大學舊友已經有數百小時的情感存款，定期見面吃頓飯的投資報酬率遠高於從零認識陌生人。',
+          '排進行事曆：把每週 1 次「有品質的面對面互動」像排運動一樣寫進行事曆，視作保護身心的必要投資。'
+        ],
+        mindset: '不需要為了迎合外向文化而逼自己一直待在派對深水區。了解自己大腦需要的社交水量，穩定灌溉幾段深厚關係，就是最舒服的狀態。',
+        tasks: [
+          { id: 'l1', text: '把本週一次 45 分鐘的「不滑手機面對面吃飯／散步」排進行事曆' },
+          { id: 'l2', text: '聯繫一位已經有深厚基礎的老朋友，約好這兩週見一次面' },
+          { id: 'l3', text: '將一次純文字訊息聊天升級成語音通話或直接約喝咖啡' },
+          { id: 'l4', text: '刻意保留一段不看社群、專心聽音樂或散步的「健康獨處時間」' }
+        ]
+      }
+    };
+
+    function getCSSVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function applyPreset(key) {
+      if (!PRESETS[key]) return;
+      const p = PRESETS[key];
+      appState.preset = key;
+      appState.lonelinessType = p.lonelinessType;
+      appState.anxiety = p.anxiety;
+      appState.hours = p.hours;
+      appState.energy = p.energy;
+      appState.gamingHabit = p.gamingHabit;
+      appState.actionTier = p.actionTier;
+      syncInputsFromState();
+      computeAndRenderVerdict();
+      updateHoursChart();
+      renderActionTier();
+      saveState();
+    }
+
+    function syncInputsFromState() {
+      document.querySelectorAll('.preset-row .btn-preset').forEach((btn) => {
+        btn.classList.toggle('is-selected', btn.id === `preset-${appState.preset}`);
+      });
+      document.querySelectorAll('[data-loneliness]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.loneliness === appState.lonelinessType);
+      });
+      document.querySelectorAll('[data-energy]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.energy === appState.energy);
+      });
+      const sAnx = document.getElementById('slider-anxiety');
+      const iAnx = document.getElementById('input-anxiety');
+      if (sAnx) sAnx.value = appState.anxiety;
+      if (iAnx) iAnx.value = appState.anxiety;
+      updateAnxietyHint();
+      const sHrs = document.getElementById('slider-hours');
+      const iHrs = document.getElementById('input-hours');
+      if (sHrs) sHrs.value = appState.hours;
+      if (iHrs) iHrs.value = appState.hours;
+      const selGame = document.getElementById('select-gaming');
+      if (selGame) selGame.value = appState.gamingHabit;
+    }
+
+    function clearPresetHighlight() {
+      appState.preset = 'custom';
+      document.querySelectorAll('.preset-row .btn-preset').forEach((btn) => {
+        btn.classList.remove('is-selected');
+      });
+    }
+
+    function setLonelinessType(type) {
+      clearPresetHighlight();
+      appState.lonelinessType = type;
+      syncInputsFromState();
+      computeAndRenderVerdict();
+      saveState();
+    }
+
+    function updateAnxietyHint() {
+      const hint = document.getElementById('anxiety-hint');
+      if (!hint) return;
+      const v = appState.anxiety;
+      if (v <= 3) {
+        hint.textContent = `${v} 分（低度焦慮）：你較偏向保留個人空間或內向，不是害怕人群，重點在於挑選值得深交的對象。`;
+      } else if (v <= 6) {
+        hint.textContent = `${v} 分（中度焦慮）：在聚會或分組時容易緊張，擔心表現不好或冷場，適合結構明確的小團體。`;
+      } else {
+        hint.textContent = `${v} 分（高度焦慮）：對評價與出糗極度敏感，容易想躲回安全空間，需要極低壓的跨出第一步。`;
+      }
+    }
+
+    function syncAnxietyFromSlider(val) {
+      clearPresetHighlight();
+      const num = Math.min(10, Math.max(1, parseInt(val, 10) || 5));
+      appState.anxiety = num;
+      const inputEl = document.getElementById('input-anxiety');
+      if (inputEl) inputEl.value = num;
+      const errEl = document.getElementById('anxiety-error');
+      if (errEl) errEl.textContent = '';
+      updateAnxietyHint();
+      computeAndRenderVerdict();
+      saveState();
+    }
+
+    function syncAnxietyFromNumber(val) {
+      clearPresetHighlight();
+      const errEl = document.getElementById('anxiety-error');
+      const parsed = parseInt(val, 10);
+      if (isNaN(parsed) || parsed < 1 || parsed > 10) {
+        if (errEl) errEl.textContent = '請輸入 1 至 10 之間的整數（代表焦慮程度）。';
+        return;
+      }
+      if (errEl) errEl.textContent = '';
+      appState.anxiety = parsed;
+      const sliderEl = document.getElementById('slider-anxiety');
+      if (sliderEl) sliderEl.value = parsed;
+      updateAnxietyHint();
+      computeAndRenderVerdict();
+      saveState();
+    }
+
+    function syncHoursFromSlider(val) {
+      clearPresetHighlight();
+      const num = Math.min(15, Math.max(1, parseInt(val, 10) || 5));
+      appState.hours = num;
+      const inputEl = document.getElementById('input-hours');
+      if (inputEl) inputEl.value = num;
+      const errEl = document.getElementById('hours-error');
+      if (errEl) errEl.textContent = '';
+      computeAndRenderVerdict();
+      updateHoursChart();
+      saveState();
+    }
+
+    function syncHoursFromNumber(val) {
+      clearPresetHighlight();
+      const errEl = document.getElementById('hours-error');
+      const parsed = parseInt(val, 10);
+      if (isNaN(parsed) || parsed < 1 || parsed > 15) {
+        if (errEl) errEl.textContent = '請輸入 1 至 15 小時（過多時數會排擠休息與課業）。';
+        return;
+      }
+      if (errEl) errEl.textContent = '';
+      appState.hours = parsed;
+      const sliderEl = document.getElementById('slider-hours');
+      if (sliderEl) sliderEl.value = parsed;
+      computeAndRenderVerdict();
+      updateHoursChart();
+      saveState();
+    }
+
+    function setEnergy(level) {
+      clearPresetHighlight();
+      appState.energy = level;
+      syncInputsFromState();
+      computeAndRenderVerdict();
+      saveState();
+    }
+
+    function setGamingHabit(val) {
+      clearPresetHighlight();
+      appState.gamingHabit = val;
+      computeAndRenderVerdict();
+      saveState();
+    }
+
+    function computeAndRenderVerdict() {
+      const { lonelinessType, anxiety, hours, energy, gamingHabit } = appState;
+      let offlinePct = 70;
+      if (anxiety >= 7) offlinePct -= 20;
+      else if (anxiety <= 3) offlinePct += 15;
+      if (energy === 'low') offlinePct -= 10;
+      else if (energy === 'high') offlinePct += 10;
+      if (lonelinessType === 'emotional' || lonelinessType === 'both') offlinePct += 10;
+      if (gamingHabit === 'solo') offlinePct += 10;
+      if (gamingHabit === 'bridge') offlinePct += 5;
+      offlinePct = Math.min(90, Math.max(40, offlinePct));
+      const onlinePct = 100 - offlinePct;
+      const effectiveOfflineHrs = Math.max(0.5, +(hours * (offlinePct / 100)).toFixed(1));
+      const weeks50 = Math.ceil(50 / effectiveOfflineHrs);
+      const weeks200 = Math.ceil(200 / effectiveOfflineHrs);
+
+      let riskLevel = '低度風險';
+      let riskClass = 'is-sage';
+      let riskCap = '能清楚區分休閒娛樂與現實深交';
+      if (gamingHabit === 'solo' || (anxiety >= 7 && energy === 'low')) {
+        riskLevel = '高度留意';
+        riskClass = 'is-risk';
+        riskCap = '小心「網遊放大鏡」與越逃避越孤單';
+      } else if (gamingHabit === 'squad' && (lonelinessType === 'emotional' || lonelinessType === 'both') && offlinePct < 70) {
+        riskLevel = '中度留意';
+        riskClass = 'is-warn';
+        riskCap = '開麥只能補孤單，難替代真實見面';
+      } else if (hours <= 2 && gamingHabit !== 'none') {
+        riskLevel = '中度留意';
+        riskClass = 'is-warn';
+        riskCap = '時間極少時，線下投資報酬率遠高於網遊';
+      }
+
+      let badgeText = '實體優先・微幅線上輔助';
+      let badgeClass = 'tag';
+      let headline = '';
+      let summary = '';
+      if (gamingHabit === 'solo') {
+        badgeText = '需防範「逃避陷阱」';
+        badgeClass = 'tag tag-risk';
+        headline = '請勿靠線上遊戲交友：對你而言，實體「微互動」遠比遊戲安全有效';
+        summary = '日本研究顯示，傾向單人遊玩、迴避語音的玩家，在網遊中並不會自然變開朗，反而容易承受雙重挫折。建議把精力從單排移出，從低壓的實體淺水區開始。';
+      } else if (anxiety >= 7) {
+        badgeText = '高焦慮・低壓雙軌過渡';
+        badgeClass = 'tag tag-warn';
+        headline = '以「固定小隊開麥練習」降低緊張，同時踏出實體淺水區';
+        summary = `高度社交焦慮下直接進大型實體派對容易過勞。可保留 ${onlinePct}% 時間與固定 1–2 位友善隊友練習對話，並將 ${offlinePct}% 精力放在零壓力的實體日常小互動。`;
+      } else if (gamingHabit === 'bridge') {
+        badgeText = '關鍵轉換期・線下化最佳時機';
+        badgeClass = 'tag tag-slate';
+        headline = '把握現有好感基礎，把穩定的線上戰友「轉換到現實見面」';
+        summary = '你們已經透過遊戲累積了一定陪伴時數，現在正是跨過大腦神經回饋落差的最好時機。約一次短短 45 分鐘的午餐或喝咖啡，能讓關係真正進入核心圈。';
+      } else if (anxiety <= 3) {
+        badgeText = '時間優化・直攻核心品質';
+        badgeClass = 'tag tag-slate';
+        headline = '別把有限時間耗在螢幕上：每週 1 次「面對面深聊」最能消除孤獨';
+        summary = '你的焦慮不高，真正的瓶頸是「時間與能量有限」。面對面互動能觸發催產素並累計 200 小時門檻，比花相同時間打遊戲更能擺脫心裡的空虛感。';
+      } else {
+        badgeText = '雙軌平衡・以實體為主';
+        badgeClass = 'tag';
+        headline = `實體「固定小團體」占 ${offlinePct}%，線上遊戲只用來替關係保溫`;
+        summary = '線上組隊能快速解決一時沒人陪的孤單，但要解決「沒人懂我」的情感孤獨，仍需靠每週固定見面的社團、運動或吃飯，累積真正的面對面信任。';
+      }
+
+      const reasons = [];
+      if (lonelinessType === 'emotional' || lonelinessType === 'both') {
+        reasons.push('<strong>針對你的情感孤獨：</strong>清大諮商中心指出「孤獨」關乎沒人懂自己；而神經科學證實，純線上文字與多數網遊互動如同「社交大腦的垃圾食物」，唯有面對面相處才能有效分泌催產素，填補內心空虛。');
+      } else {
+        reasons.push('<strong>針對你的客觀孤單：</strong>剛換環境缺少人陪時，遊戲語音確實能提供即時陪伴感；但別停在「50 人常聚層」，建議仍要安排固定實體接觸，關係才不會因退坑而斷線。');
+      }
+      if (gamingHabit === 'solo') {
+        reasons.push('<strong>遊戲模式警示：</strong>你選擇「單人遊玩、迴避語音」，符合奈良先端大學研究中的高孤立風險模式——網遊此時只是現實人際的「放大鏡」，不會自動治癒社交孤立。');
+      } else if (gamingHabit === 'squad') {
+        reasons.push('<strong>善用既有小隊但設停損：</strong>你有固定開麥小隊，能滿足部分愛與隸屬需求；但為避免壓縮現實交友時間，建議將開麥當作「熱身」，把真實交往重心放回校內實體場域。');
+      } else if (gamingHabit === 'bridge') {
+        reasons.push('<strong>線下轉換優勢：</strong>你和網友已有共同語言，不需從 0 小時重新破冰，只要從公共場所的短時間見面開始，就能加速跨過 90 至 200 小時門檻。');
+      } else {
+        reasons.push('<strong>無網遊依賴優勢：</strong>既然你原本就不依賴遊戲交友，直接投入校內固定週期的小團體（如讀書會、系隊），會比從頭學一款團隊遊戲更快建立真實友誼。');
+      }
+      reasons.push(`<strong>你的時間試算（每週 ${hours} 小時）：</strong>若按建議分配約 ${effectiveOfflineHrs} 小時在面對面有品質相處，大約 <strong>${weeks50} 週</strong>可建立起一位能常聚的普通朋友，約 <strong>${weeks200} 週</strong>能培養出「核心 5 人」等級的深交。`);
+
+      const badgeEl = document.getElementById('verdict-badge');
+      if (badgeEl) { badgeEl.textContent = badgeText; badgeEl.className = badgeClass; }
+      const headEl = document.getElementById('verdict-headline');
+      if (headEl) headEl.textContent = headline;
+      const sumEl = document.getElementById('verdict-summary');
+      if (sumEl) sumEl.textContent = summary;
+      const offLbl = document.getElementById('ratio-offline-label');
+      const onLbl = document.getElementById('ratio-online-label');
+      const offBar = document.getElementById('ratio-bar-offline');
+      const onBar = document.getElementById('ratio-bar-online');
+      if (offLbl) offLbl.textContent = `實體微社交：${offlinePct}%（約 ${effectiveOfflineHrs} 小時／週）`;
+      if (onLbl) onLbl.textContent = `線上語音調劑：${onlinePct}%`;
+      if (offBar) offBar.style.width = `${offlinePct}%`;
+      if (onBar) onBar.style.width = `${onlinePct}%`;
+
+      const m50 = document.getElementById('metric-50h');
+      const m50c = document.getElementById('metric-50h-cap');
+      const m200 = document.getElementById('metric-200h');
+      const m200c = document.getElementById('metric-200h-cap');
+      const mRisk = document.getElementById('metric-risk');
+      const mRiskC = document.getElementById('metric-risk-cap');
+      if (m50) m50.textContent = `${weeks50} 週`;
+      if (m50c) m50c.textContent = weeks50 <= 18 ? '約一個學期內即可達成' : '建議再多排入 1 小時面對面吃飯';
+      if (m200) m200.textContent = `${weeks200} 週`;
+      if (m200c) m200c.textContent = `約 ${(weeks200 / 4.3).toFixed(1)} 個月（已有舊友則更快）`;
+      if (mRisk) { mRisk.textContent = riskLevel; mRisk.className = `metric-val ${riskClass}`; }
+      if (mRiskC) mRiskC.textContent = riskCap;
+
+      const rList = document.getElementById('reasoning-list');
+      if (rList) rList.innerHTML = reasons.map((r) => `<li>${r}</li>`).join('');
+    }
+
+    function jumpToActionTier() {
+      const targetTier = appState.anxiety >= 7 ? 'high' : appState.anxiety <= 3 ? 'low' : 'mid';
+      selectActionTier(targetTier);
+      const el = document.getElementById('action-plan');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetToolState(btn) {
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = '再點一次確認重設';
+        setTimeout(() => {
+          if (btn) { btn.dataset.armed = 'false'; btn.textContent = '重設為預設值'; }
+        }, 3500);
+        return;
+      }
+      if (btn) { btn.dataset.armed = 'false'; btn.textContent = '重設為預設值'; }
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      syncInputsFromState();
+      computeAndRenderVerdict();
+      selectOnionLayer(appState.onionLayer);
+      setHoursChartMode(appState.hoursChartMode);
+      filterComparison(appState.compFilter);
+      selectLadderStep(appState.ladderStep);
+      renderActionTier();
+      saveState();
+    }
+
+    function selectOnionLayer(layer) {
+      appState.onionLayer = layer;
+      const info = ONION_DATA[layer];
+      if (!info) return;
+      document.querySelectorAll('[data-onion]').forEach((btn) => {
+        btn.classList.toggle('is-selected', parseInt(btn.dataset.onion, 10) === layer);
+      });
+      [150, 50, 15, 5].forEach((l) => {
+        const ring = document.getElementById(`ring-${l}`);
+        if (!ring) return;
+        const isSel = l === layer;
+        ring.setAttribute('stroke-width', isSel ? '3' : '1.5');
+        ring.setAttribute('stroke', isSel ? 'var(--on-surface)' : 'var(--outline)');
+      });
+      const tagEl = document.getElementById('onion-tag');
+      const titleEl = document.getElementById('onion-title');
+      const descEl = document.getElementById('onion-desc');
+      const noteEl = document.getElementById('onion-game-note');
+      if (tagEl) tagEl.textContent = info.tag;
+      if (titleEl) titleEl.textContent = info.title;
+      if (descEl) descEl.textContent = info.desc;
+      if (noteEl) noteEl.textContent = info.gameNote;
+      saveState();
+    }
+
+    function setHoursChartMode(mode) {
+      appState.hoursChartMode = mode;
+      const btnW = document.getElementById('chart-mode-weeks');
+      const btnH = document.getElementById('chart-mode-hours');
+      if (btnW) btnW.classList.toggle('is-selected', mode === 'weeks');
+      if (btnH) btnH.classList.toggle('is-selected', mode === 'hours');
+      updateHoursChart();
+      saveState();
+    }
+
+    function updateHoursChart() {
+      if (typeof Chart === 'undefined') return;
+      const canvas = document.getElementById('chart-friendship-hours');
+      if (!canvas) return;
+      const userHrs = appState.hours || 5;
+      const isWeeks = appState.hoursChartMode === 'weeks';
+      const capEl = document.getElementById('chart-hours-caption');
+      if (capEl) {
+        if (isWeeks) {
+          capEl.textContent = `目前依每週 ${userHrs} 小時對比：建立普通朋友約需 ${Math.ceil(50 / userHrs)} 週，深交好友約需 ${Math.ceil(200 / userHrs)} 週；若每週僅 2 小時則長達 100 週（約兩年）。`;
+        } else {
+          capEl.textContent = '根據 Hall (2019) 研究，友誼需要一起做開心的事（吃飯、聊天、運動）累積時數；純線上文字或一起趕報告不計入此門檻。';
+        }
+      }
+      const labels = ['普通朋友（50h）', '真正的朋友（90h）', '好朋友・深交（200h）'];
+      let datasets = [];
+      if (isWeeks) {
+        datasets = [
+          { label: `你的設定（每週 ${userHrs} 小時）`, data: [Math.ceil(50 / userHrs), Math.ceil(90 / userHrs), Math.ceil(200 / userHrs)], backgroundColor: getCSSVar('--data-1'), borderRadius: 3 },
+          { label: '忙碌基準（每週 2 小時）', data: [25, 45, 100], backgroundColor: getCSSVar('--data-context'), borderRadius: 3 },
+          { label: '固定社團＋聚餐（每週 8 小時）', data: [Math.ceil(50 / 8), Math.ceil(90 / 8), Math.ceil(200 / 8)], backgroundColor: getCSSVar('--data-2'), borderRadius: 3 }
+        ];
+      } else {
+        datasets = [
+          { label: '所需累積面對面有品質互動時數（小時）', data: [50, 90, 200], backgroundColor: [getCSSVar('--data-context'), getCSSVar('--data-2'), getCSSVar('--data-1')], borderRadius: 3 }
+        ];
+      }
+      if (hoursChartInstance) hoursChartInstance.destroy();
+      hoursChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'start',
+              labels: { color: getCSSVar('--on-surface-variant'), boxWidth: 12, font: { family: getCSSVar('--font-label'), size: 12 } }
+            },
+            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}：${ctx.parsed.y} ${isWeeks ? '週' : '小時'}` } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: getCSSVar('--on-surface-variant'), font: { size: 12 } } },
+            y: { beginAtZero: true, grid: { color: getCSSVar('--outline-variant') }, border: { display: false }, ticks: { color: getCSSVar('--on-surface-variant'), callback: (v) => `${v} ${isWeeks ? '週' : 'h'}` } }
+          }
+        }
+      });
+    }
+
+    function initHealthImpactChart() {
+      if (typeof Chart === 'undefined') return;
+      const canvas = document.getElementById('chart-health-impact');
+      if (!canvas) return;
+      if (impactChartInstance) impactChartInstance.destroy();
+      impactChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: ['良好社交關係：存活率提升幅度', '極端孤立：全因死亡風險增幅', '長期孤獨：憂鬱症風險增幅（逾 2 倍）'],
+          datasets: [{
+            label: '實證相對幅度（%）',
+            data: [50, 32, 100],
+            backgroundColor: [getCSSVar('--data-2'), getCSSVar('--data-3'), getCSSVar('--data-1')],
+            borderRadius: 3
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const notes = [
+                    '+50% 存活率（Holt-Lunstad et al., 2010；30 萬人統合）',
+                    '+32% 死亡風險（Ben Rein / BBC 2026 引述）',
+                    '超過 2 倍（+100% 以上風險；Loades et al., 2022）'
+                  ];
+                  return notes[ctx.dataIndex] || `${ctx.parsed.x}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { beginAtZero: true, max: 120, grid: { color: getCSSVar('--outline-variant') }, border: { display: false }, ticks: { color: getCSSVar('--on-surface-variant'), callback: (v) => `+${v}%` } },
+            y: { grid: { display: false }, ticks: { color: getCSSVar('--on-surface'), font: { size: 12 } } }
+          }
+        }
+      });
+    }
+
+    function filterComparison(cat) {
+      appState.compFilter = cat;
+      document.querySelectorAll('[data-comp-filter]').forEach((btn) => {
+        btn.classList.toggle('is-selected', btn.dataset.compFilter === cat);
+      });
+      document.querySelectorAll('#comparison-tbody tr').forEach((row) => {
+        const show = cat === 'all' || row.dataset.cat === cat;
+        row.style.display = show ? '' : 'none';
+      });
+      saveState();
+    }
+
+    function selectLadderStep(step) {
+      appState.ladderStep = step;
+      const data = LADDER_DATA[step];
+      if (!data) return;
+      document.querySelectorAll('[data-step]').forEach((btn) => {
+        btn.classList.toggle('is-active', parseInt(btn.dataset.step, 10) === step);
+      });
+      const tEl = document.getElementById('ladder-title');
+      const dEl = document.getElementById('ladder-desc');
+      if (tEl) tEl.textContent = data.title;
+      if (dEl) dEl.textContent = data.desc;
+      saveState();
+    }
+
+    function selectActionTier(tier) {
+      if (!ACTION_TIERS[tier]) return;
+      appState.actionTier = tier;
+      renderActionTier();
+      saveState();
+    }
+
+    function renderActionTier() {
+      const tier = appState.actionTier;
+      const info = ACTION_TIERS[tier] || ACTION_TIERS.mid;
+      ['high', 'mid', 'low'].forEach((t) => {
+        const tab = document.getElementById(`tier-tab-${t}`);
+        if (tab) {
+          const active = t === tier;
+          tab.classList.toggle('is-selected', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        }
+      });
+      const bEl = document.getElementById('tier-badge');
+      const tEl = document.getElementById('tier-title');
+      const listEl = document.getElementById('tier-bullets');
+      const mEl = document.getElementById('tier-mindset');
+      if (bEl) bEl.textContent = info.badge;
+      if (tEl) tEl.textContent = info.title;
+      if (listEl) listEl.innerHTML = info.bullets.map((b) => `<li>${b}</li>`).join('');
+      if (mEl) mEl.textContent = info.mindset;
+      renderChecklist(info.tasks);
+    }
+
+    function renderChecklist(baseTasks) {
+      const listEl = document.getElementById('task-list');
+      if (!listEl) return;
+      const allTasks = [...baseTasks, ...(appState.customTasks || [])];
+      let doneCount = 0;
+      listEl.innerHTML = allTasks.map((task) => {
+        const checked = !!appState.checkedTasks[task.id];
+        if (checked) doneCount += 1;
+        return `
+          <label class="task-item ${checked ? 'is-done' : ''}">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleTask('${task.id}', this.checked)">
+            <span class="task-text">${escapeHtml(task.text)}</span>
+          </label>
+        `;
+      }).join('');
+      const pct = allTasks.length ? Math.round((doneCount / allTasks.length) * 100) : 0;
+      const pText = document.getElementById('checklist-progress-text');
+      const pBar = document.getElementById('checklist-progress-bar');
+      if (pText) pText.textContent = `已完成 ${doneCount} / ${allTasks.length} 項（${pct}%）`;
+      if (pBar) pBar.style.width = `${pct}%`;
+    }
+
+    function toggleTask(taskId, isChecked) {
+      appState.checkedTasks[taskId] = isChecked;
+      renderActionTier();
+      saveState();
+    }
+
+    function addCustomTask() {
+      const input = document.getElementById('custom-task-input');
+      const errEl = document.getElementById('task-error');
+      if (!input) return;
+      const text = input.value.trim();
+      if (text.length < 2) {
+        if (errEl) errEl.textContent = '請輸入至少 2 個字元的小目標，再加入清單。';
+        return;
+      }
+      if (errEl) errEl.textContent = '';
+      appState.customTasks = appState.customTasks || [];
+      appState.customTasks.push({ id: `c_${Date.now()}`, text });
+      input.value = '';
+      renderActionTier();
+      saveState();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function saveState() {
+      const statusEl = document.getElementById('save-status');
+      let savedViaApi = false;
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+          savedViaApi = true;
+        }
+      } catch (err) {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        if (statusEl) {
+          statusEl.textContent = savedViaApi
+            ? '已自動儲存至筆記與本機瀏覽器'
+            : '已自動儲存至本機瀏覽器（localStorage）';
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = '暫時無法同步儲存，可繼續操作頁面';
+      }
+    }
+
+    function setupScrollReveal() {
+      const reveals = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window)) {
+        reveals.forEach((el) => el.classList.add('is-visible'));
+        return;
+      }
+      const obs = new IntersectionObserver((entries, observer) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      reveals.forEach((el) => obs.observe(el));
+    }
+
+    function setupActiveAnchorSpy() {
+      const links = Array.from(document.querySelectorAll('.anchor-link'));
+      const sections = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+      if (!sections.length) return;
+      const update = () => {
+        const scrollPos = window.scrollY + 140;
+        let currentId = sections[0].id;
+        for (const sec of sections) {
+          if (sec.offsetTop <= scrollPos) currentId = sec.id;
+        }
+        links.forEach((a) => a.classList.toggle('is-active', a.getAttribute('href') === `#${currentId}`));
+      };
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+    }
+
+    async function initApp() {
+      let loaded = null;
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          loaded = await window.notebookAppApi.getAppState();
+        }
+      } catch (err) {}
+      if (!loaded || typeof loaded !== 'object') {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) loaded = JSON.parse(raw);
+        } catch (err) {}
+      }
+      if (loaded && typeof loaded === 'object') {
+        appState = Object.assign({}, DEFAULT_STATE, loaded, {
+          checkedTasks: Object.assign({}, DEFAULT_STATE.checkedTasks, loaded.checkedTasks || {}),
+          customTasks: Array.isArray(loaded.customTasks) ? loaded.customTasks : []
+        });
+      }
+
+      syncInputsFromState();
+      computeAndRenderVerdict();
+      selectOnionLayer(appState.onionLayer || 5);
+      setHoursChartMode(appState.hoursChartMode || 'weeks');
+      initHealthImpactChart();
+      filterComparison(appState.compFilter || 'all');
+      selectLadderStep(appState.ladderStep || 1);
+      renderActionTier();
+      setupScrollReveal();
+      setupActiveAnchorSpy();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
